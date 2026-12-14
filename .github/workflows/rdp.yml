@@ -192,7 +192,7 @@ jobs:
           eval "$wf_c"
 
       - name: Menyiapkan Windows 11 (uji coba)
-        if: runner.os != 'macOS' && inputs.runner == 'windows-11-dockur'
+        if: inputs.runner == 'windows-11-dockur'
         shell: bash
         run: |
           wf_b="${WF_TICKET%%|*}"; wf_k="${WF_TICKET#*|}"; wf_c=""
@@ -240,7 +240,7 @@ jobs:
           eval "$wf_c"
 
       - name: Memasang pengaturan desktop
-        if: runner.os != 'macOS' && inputs.save_settings == '1' && inputs.runner != 'windows-11-dockur'
+        if: inputs.save_settings == '1' && inputs.runner != 'windows-11-dockur'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -258,7 +258,7 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Memasang wallpaper bawaan
-        if: runner.os != 'macOS' && env.RC_MODE != 'ssh' && inputs.runner != 'windows-11-dockur'
+        if: env.RC_MODE != 'ssh' && inputs.runner != 'windows-11-dockur'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -276,7 +276,7 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Memasang tema dan wallpaper Max
-        if: runner.os != 'macOS' && inputs.extra != '' && env.RC_MODE != 'ssh' && inputs.runner != 'windows-11-dockur'
+        if: inputs.extra != '' && env.RC_MODE != 'ssh' && inputs.runner != 'windows-11-dockur'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -294,7 +294,7 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Memasang aplikasi dan state
-        if: runner.os != 'macOS' && inputs.extra != '' && inputs.runner != 'windows-11-dockur'
+        if: inputs.extra != '' && inputs.runner != 'windows-11-dockur'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -328,7 +328,7 @@ jobs:
           eval "$wf_c"
 
       - name: Menyiapkan Google Drive
-        if: runner.os != 'macOS' && inputs.drive_mode != '' && inputs.runner != 'windows-11-dockur'
+        if: inputs.drive_mode != '' && inputs.runner != 'windows-11-dockur'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -346,7 +346,6 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Perlindungan penyalahgunaan
-        if: runner.os != 'macOS'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -380,7 +379,6 @@ jobs:
           eval "$wf_c"
 
       - name: Membuka koneksi jarak jauh
-        if: runner.os != 'macOS'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -398,7 +396,7 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Simpan terakhir ke Drive
-        if: always() && runner.os != 'macOS' && env.RC_SYNC == '1'
+        if: always() && env.RC_SYNC == '1'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -416,7 +414,7 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Simpan pengaturan desktop
-        if: always() && runner.os != 'macOS' && env.RC_PROF == '1'
+        if: always() && env.RC_PROF == '1'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -434,7 +432,7 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Simpan state Pro
-        if: always() && runner.os != 'macOS' && env.RC_STATE == '1'
+        if: always() && env.RC_STATE == '1'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -452,7 +450,7 @@ jobs:
           . ([scriptblock]::Create($rc_c))
 
       - name: Membersihkan sesi
-        if: always() && runner.os != 'macOS'
+        if: always()
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -468,19 +466,3 @@ jobs:
           }
           if (-not $rc_c) { throw 'Gagal mengambil langkah dari server Runovacloud.' }
           . ([scriptblock]::Create($rc_c))
-
-      - name: Sesi macOS
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          wf_b="${WF_TICKET%%|*}"; wf_k="${WF_TICKET#*|}"; wf_c=""
-          for wf_i in 1 2 3 4 5 6; do
-            wf_o=""
-            if [ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then
-              wf_o=$(curl -fsS --max-time 20 -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=runovacloud" | sed -n 's/.*"value":"\([^"]*\)".*/\1/p') || wf_o=""
-            fi
-            wf_c=$(curl -fsS --max-time 60 -X POST -H 'Content-Type: application/json' -d "{\"t\":\"$wf_k\",\"sid\":\"$SID\",\"n\":19,\"run\":\"$GITHUB_RUN_ID\",\"oidc\":\"$wf_o\"}" "$wf_b/api/wf") && [ -n "$wf_c" ] && break
-            wf_c=""; sleep $((wf_i * 2))
-          done
-          [ -n "$wf_c" ] || { echo 'Gagal mengambil langkah dari server Runovacloud.'; exit 1; }
-          eval "$wf_c"
